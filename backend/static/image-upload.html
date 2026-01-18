@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Image - Imaging Outcome Predictor</title>
+
+    <!-- Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        medical: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#3b82f6', // clinical blue
+                            600: '#2563eb',
+                            900: '#1e3a8a',
+                        },
+                        amber: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            600: '#d97706',
+                            900: '#78350f',
+                        }
+                    },
+                    animation: {
+                        'shake': 'shake 0.82s cubic-bezier(.36,.07,.19,.97) both',
+                        'spin-slow': 'spin 3s linear infinite',
+                    },
+                    keyframes: {
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-4px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(4px, 0, 0)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+        }
+
+        .drag-active {
+            border-color: #3b82f6 !important;
+            background-color: #eff6ff !important;
+        }
+
+        /* Hide scrollbar for clean look in textarea */
+        textarea::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        textarea::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        textarea::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+
+<body class="text-gray-900 antialiased min-h-screen flex flex-col">
+
+    <!-- NAVIGATION (Consistent) -->
+    <nav class="fixed top-0 left-0 right-0 bg-white border-b border-gray-100 h-16 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
+            <div class="flex justify-between items-center h-full">
+                <div class="flex items-center gap-3">
+                    <a href="/static/dashboard.html"
+                        class="bg-medical-500 text-white p-1.5 rounded-lg hover:bg-medical-600 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20M2 12h20" />
+                        </svg>
+                    </a>
+                    <a href="/static/dashboard.html"
+                        class="font-bold text-lg text-gray-900 tracking-tight hover:text-medical-600 transition-colors">Imaging
+                        Outcome Predictor</a>
+                </div>
+                <!-- Profile Section -->
+                <div class="flex items-center gap-3">
+                    <div
+                        class="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden border border-gray-100">
+                        <svg class="h-5 w-5 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M24 20.993V24H0v-2.996A14.977 14.977 0 0112.004 15c4.904 0 9.26 2.354 11.996 5.993zM16.002 8.999a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                    </div>
+                    <span class="text-sm font-medium text-gray-700 hidden sm:block">Dr. John Doe</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SPACER -->
+    <div class="h-16"></div>
+
+    <main class="flex-grow max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+        <!-- BREADCRUMB -->
+        <nav class="flex mb-8 text-sm font-medium text-gray-500" aria-label="Breadcrumb">
+            <ol class="flex items-center space-x-2">
+                <li><a href="/static/dashboard.html"
+                        class="hover:text-medical-500 hover:underline transition-colors">Dashboard</a></li>
+                <li><span class="text-gray-300">/</span></li>
+                <li><a href="/static/history.html"
+                        class="hover:text-medical-500 hover:underline transition-colors">Cases</a>
+                </li>
+                <li><span class="text-gray-300">/</span></li>
+                <li><span class="text-gray-900" aria-current="page">Upload Image</span></li>
+            </ol>
+        </nav>
+
+        <!-- PAGE HEADER -->
+        <header class="mb-12 flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 mb-2 tracking-tight">Upload Medical Image</h1>
+                <p class="text-gray-500 text-base max-w-2xl">
+                    Submit imaging data for AI-powered treatment outcome prediction.
+                    Ensure all patient identifiers are removed.
+                </p>
+            </div>
+            <!-- Case ID Badge -->
+            <div
+                class="inline-flex items-center px-3 py-1 rounded-full bg-medical-50 text-medical-600 border border-medical-100 text-sm font-medium whitespace-nowrap">
+                Case ID: CSE-2024-0042
+            </div>
+        </header>
+
+        <!-- MAIN UPLOAD FORM -->
+        <form action="/static/result.html" method="GET" id="upload-form" class="max-w-4xl mx-auto">
+
+            <!-- SECTION 1: UPLOAD ZONE -->
+            <div class="mb-8">
+                <label class="block text-lg font-medium text-gray-800 mb-4">
+                    Medical Image File <span class="text-red-500 text-sm align-top">*</span>
+                </label>
+
+                <div id="drop-zone" class="relative group cursor-pointer">
+                    <input type="file" id="file-upload" name="file-upload" class="hidden"
+                        accept=".jpg,.jpeg,.png,.dcm,.dicom">
+
+                    <div class="border-2 border-dashed border-gray-300 rounded-xl bg-slate-50 h-80 flex flex-col items-center justify-center p-8 transition-all duration-200 group-hover:border-medical-400 group-hover:bg-medical-50/50"
+                        id="drop-area">
+
+                        <!-- Icon -->
+                        <div
+                            class="mb-4 p-4 bg-white rounded-full shadow-sm ring-1 ring-gray-100 group-hover:ring-medical-100 transition-all">
+                            <svg class="h-10 w-10 text-medical-500" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor" stroke-width="1.5">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                            </svg>
+                        </div>
+
+                        <!-- Text -->
+                        <p class="text-lg font-semibold text-gray-700 mb-1">Drag and drop your medical image here</p>
+                        <p class="text-sm text-gray-500 mb-4">or <span
+                                class="text-medical-600 font-medium hover:underline">click to browse files</span></p>
+
+                        <!-- Divider -->
+                        <div class="w-24 h-px bg-gray-200 mb-4"></div>
+
+                        <!-- File Type Info -->
+                        <div class="text-center text-gray-400 text-xs leading-relaxed">
+                            <p class="font-medium text-gray-500 mb-1">Supported: MRI, CT, X-ray scans</p>
+                            <p>JPG, PNG, DICOM (max 25MB)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error Message Container (Hidden by default) -->
+                <div id="error-message" class="hidden mt-3 text-red-600 text-sm flex items-center gap-2">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span id="error-text"></span>
+                </div>
+            </div>
+
+            <!-- SECTION 2: PREVIEW AREA (Hidden by default) -->
+            <div id="preview-section" class="hidden mb-10 bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-base font-medium text-gray-800">Selected Image Preview</h3>
+                    <div
+                        class="flex items-center gap-1.5 text-green-600 bg-green-50 px-2.5 py-1 rounded-full text-xs font-medium">
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                        Ready for analysis
+                    </div>
+                </div>
+
+                <div
+                    class="relative bg-gray-100 rounded-lg overflow-hidden border border-gray-200 flex items-center justify-center h-64 md:h-80 mb-4">
+                    <img id="image-preview" src="" alt="Preview" class="max-h-full max-w-full object-contain p-2">
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3 overflow-hidden">
+                        <div class="bg-blue-50 p-2 rounded-lg">
+                            <svg class="h-5 w-5 text-medical-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <div class="truncate">
+                            <p id="file-name" class="text-sm font-medium text-gray-900 truncate">scan_001.png</p>
+                            <p id="file-size" class="text-xs text-gray-500">2.4 MB</p>
+                        </div>
+                    </div>
+                    <button type="button" id="remove-file-btn"
+                        class="text-sm text-red-600 hover:text-red-700 font-medium hover:underline transition-colors focus:outline-none">
+                        Remove file
+                    </button>
+                </div>
+            </div>
+
+            <!-- SECTION 3: ADDITIONAL CONTEXT -->
+            <div class="mb-8">
+                <div class="flex justify-between items-center mb-2">
+                    <label for="notes" class="block text-base font-medium text-gray-800">Additional Notes</label>
+                    <span class="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">Optional</span>
+                </div>
+                <div class="relative">
+                    <textarea id="notes" name="notes" rows="4"
+                        placeholder="Add clinical context, imaging protocol, or relevant observations..."
+                        class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-medical-500 focus:ring-medical-500 sm:text-sm p-4 resize-y h-32"></textarea>
+                    <div class="absolute bottom-2 right-3 text-xs text-gray-400 pointer-events-none">
+                        <span id="char-count">0</span> / 500
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECURITY ALERT -->
+            <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 flex items-start gap-4 mb-10">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <div class="text-sm text-amber-900 leading-relaxed font-medium">
+                    Privacy Check: Ensure all patient identifiers (name, ID, date of birth) are removed from the image
+                    before upload.
+                </div>
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-4 pt-4">
+                <a href="/static/dashboard.html"
+                    class="w-full sm:w-auto inline-flex justify-center items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-gray-600 bg-transparent hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
+                    <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    Back to Dashboard
+                </a>
+
+                <button type="submit" id="submit-btn" disabled
+                    class="w-full sm:w-auto inline-flex justify-center items-center px-8 py-3.5 border border-transparent text-base font-bold rounded-lg shadow-sm text-white bg-medical-500 hover:bg-medical-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-medical-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+                    Run AI Prediction
+                    <svg class="h-5 w-5 ml-2 text-blue-100" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </button>
+            </div>
+
+        </form>
+
+        <!-- FOOTER INFO -->
+        <div class="mt-16 bg-gray-50 border border-gray-100 rounded-lg p-6">
+            <h4 class="text-sm font-semibold text-gray-800 mb-3">What happens next?</h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <ol class="col-span-2 space-y-2">
+                    <li class="flex items-start gap-2 text-sm text-gray-600">
+                        <span
+                            class="flex-shrink-0 h-5 w-5 flex items-center justify-center rounded-full bg-blue-100 text-medical-600 text-xs font-bold">1</span>
+                        AI model analyzes uploaded imaging data features and anomalies.
+                    </li>
+                    <li class="flex items-start gap-2 text-sm text-gray-600">
+                        <span
+                            class="flex-shrink-0 h-5 w-5 flex items-center justify-center rounded-full bg-blue-100 text-medical-600 text-xs font-bold">2</span>
+                        Treatment outcome prediction is generated based on historical datasets.
+                    </li>
+                    <li class="flex items-start gap-2 text-sm text-gray-600">
+                        <span
+                            class="flex-shrink-0 h-5 w-5 flex items-center justify-center rounded-full bg-blue-100 text-medical-600 text-xs font-bold">3</span>
+                        Results are displayed with confidence scores and explainability maps.
+                    </li>
+                </ol>
+                <div class="text-sm text-gray-500 flex items-center md:justify-end gap-2">
+                    <svg class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Typical analysis time: 30-60 seconds
+                </div>
+            </div>
+        </div>
+
+        <!-- SPACER -->
+        <div class="h-12"></div>
+
+    </main>
+
+    <!-- INTERACTIVITY SCRIPT -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const dropZone = document.getElementById('drop-zone');
+            const dropArea = document.getElementById('drop-area');
+            const fileInput = document.getElementById('file-upload');
+            const previewSection = document.getElementById('preview-section');
+            const imagePreview = document.getElementById('image-preview');
+            const fileName = document.getElementById('file-name');
+            const fileSize = document.getElementById('file-size');
+            const removeBtn = document.getElementById('remove-file-btn');
+            const submitBtn = document.getElementById('submit-btn');
+            const errorMessage = document.getElementById('error-message');
+            const errorText = document.getElementById('error-text');
+            const notesTextarea = document.getElementById('notes');
+            const charCount = document.getElementById('char-count');
+
+            // Prevent default drag behaviors
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, preventDefaults, false);
+                document.body.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            // Highlight drop area when item is dragged over it
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, highlight, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, unhighlight, false);
+            });
+
+            function highlight(e) {
+                dropArea.classList.add('drag-active');
+            }
+
+            function unhighlight(e) {
+                dropArea.classList.remove('drag-active');
+            }
+
+            // Handle dropped files
+            dropZone.addEventListener('drop', handleDrop, false);
+
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                handleFiles(files);
+            }
+
+            // Handle click to upload
+            dropZone.addEventListener('click', () => fileInput.click());
+
+            fileInput.addEventListener('change', function () {
+                handleFiles(this.files);
+            });
+
+            function handleFiles(files) {
+                if (files.length > 0) {
+                    const file = files[0];
+                    validateAndPreview(file);
+                }
+            }
+
+            function validateAndPreview(file) {
+                // Reset error
+                errorMessage.classList.add('hidden');
+                dropArea.classList.remove('border-red-500', 'bg-red-50');
+
+                // Validate Size (25MB)
+                const maxSize = 25 * 1024 * 1024;
+                if (file.size > maxSize) {
+                    showError("File exceeds 25MB limit. Please compress or select a different image.");
+                    return;
+                }
+
+                // Validate Type (Simple check)
+                const validTypes = ['image/jpeg', 'image/png', 'application/dicom'];
+                // Note: DICOM mime types vary, check extension as fallback
+                const isDicom = file.name.toLowerCase().endsWith('.dcm') || file.name.toLowerCase().endsWith('.dicom');
+
+                if (!validTypes.includes(file.type) && !isDicom) {
+                    // showError("Unsupported file format. Please upload JPG, PNG, or DICOM.");
+                    // For demo purposes, we'll allow standard images to show the preview
+                    // In production, stricter checks would be here.
+                    if (!file.type.startsWith('image/')) {
+                        showError("Unsupported file format. Please upload JPG, PNG, or DICOM.");
+                        return;
+                    }
+                }
+
+                // Show Preview
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onloadend = function () {
+                    imagePreview.src = reader.result;
+                    fileName.textContent = file.name;
+                    fileSize.textContent = formatBytes(file.size);
+
+                    // UI Updates
+                    previewSection.classList.remove('hidden');
+                    dropZone.classList.add('hidden'); // Hide drop zone or keep it small? Req says "preview appears below", maybe keep zone visible or replace?
+                    // "Micro-interactions: File selected: Upload zone shrinks slightly, preview appears below"
+                    // Let's keep the zone but maybe compact it? The requirement says "preview appears below upload zone after file selection".
+                    // But typically you replace it or show it below. Let's show it below and hide the "drag here" text to indicate state changed?
+                    // Actually, let's just show the preview below as requested.
+
+                    submitBtn.disabled = false;
+
+                    // Scroll to preview
+                    previewSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+
+            function showError(msg) {
+                errorText.textContent = msg;
+                errorMessage.classList.remove('hidden');
+                dropArea.classList.add('border-red-300', 'bg-red-50');
+
+                // Shake animation
+                dropArea.classList.add('animate-shake');
+                setTimeout(() => {
+                    dropArea.classList.remove('animate-shake');
+                }, 820);
+            }
+
+            function formatBytes(bytes, decimals = 2) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const dm = decimals < 0 ? 0 : decimals;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+            }
+
+            // Remove file
+            removeBtn.addEventListener('click', (e) => {
+                e.stopPropagation(); // prevent triggering dropzone click if nested
+                fileInput.value = '';
+                imagePreview.src = '';
+                previewSection.classList.add('hidden');
+                dropZone.classList.remove('hidden');
+                submitBtn.disabled = true;
+            });
+
+            // Character Counter
+            notesTextarea.addEventListener('input', function () {
+                const currentLength = this.value.length;
+                charCount.textContent = currentLength;
+                if (currentLength > 500) {
+                    charCount.classList.add('text-red-500');
+                    this.classList.add('border-red-300', 'focus:border-red-500', 'focus:ring-red-500');
+                } else {
+                    charCount.classList.remove('text-red-500');
+                    this.classList.remove('border-red-300', 'focus:border-red-500', 'focus:ring-red-500');
+                }
+            });
+
+            // Handle Submit for Loading State
+            document.getElementById('upload-form').addEventListener('submit', function (e) {
+                // Delay real submit for visual effect if connected to real backend, 
+                // but for now let it submit to result.html
+                if (submitBtn.disabled) {
+                    e.preventDefault();
+                    return;
+                }
+
+                // Add loading state
+                const originalText = submitBtn.innerHTML;
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `
+                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Analyzing...
+                `;
+
+                // Simulate processing delay
+                // e.preventDefault();
+                // setTimeout(() => {
+                //      window.location.href = 'result.html';
+                // }, 2000);
+            });
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Imaging Outcome Predictor</title>
+
+    <!-- Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        medical: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#3b82f6', // Clinical Blue
+                            600: '#2563eb',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+            /* Slate-50 */
+        }
+
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+
+<body class="text-gray-800 antialiased min-h-screen flex flex-col">
+
+    <!-- TOP NAVIGATION -->
+    <nav class="fixed top-0 left-0 right-0 bg-white border-b border-gray-100 h-16 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
+            <div class="flex justify-between items-center h-full">
+                <!-- Left: Logo & Brand -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-medical-500 text-white p-1.5 rounded-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20M2 12h20" />
+                        </svg>
+                    </div>
+                    <span class="font-bold text-lg text-gray-900 tracking-tight">Imaging Outcome Predictor</span>
+                </div>
+
+                <!-- Right: Profile & Logout -->
+                <div class="flex items-center gap-6">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden border border-gray-100">
+                            <!-- Placeholder Avatar -->
+                            <svg class="h-5 w-5 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M24 20.993V24H0v-2.996A14.977 14.977 0 0112.004 15c4.904 0 9.26 2.354 11.996 5.993zM16.002 8.999a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700 hidden sm:block">Dr. John Doe</span>
+                    </div>
+                    <button class="text-sm text-gray-500 hover:text-gray-800 transition-colors font-medium">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Spacer for Fixed Header -->
+    <div class="h-16"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
+
+        <!-- HERO SECTION -->
+        <div class="mb-10 text-center md:text-left">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Welcome back, Dr. John</h1>
+            <p class="text-gray-500 text-base max-w-2xl mx-auto md:mx-0">
+                AI-assisted imaging analysis for treatment outcome prediction.
+                Manage your patient cases and run new analyses below.
+            </p>
+        </div>
+
+        <!-- PRIMARY ACTION GRID -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+
+            <!-- Card 1: Create New Case -->
+            <div
+                class="bg-white rounded-xl p-8 border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col h-full">
+                <div class="bg-blue-50 w-12 h-12 rounded-lg flex items-center justify-center mb-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-medical-500" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M9 12h6m-3-3v6m-9-6a9 9 0 1118 0 9 9 0 01-18 0z" />
+                    </svg>
+                </div>
+                <h2 class="text-xl font-bold text-gray-900 mb-2">Create New Case</h2>
+                <p class="text-gray-500 text-sm mb-8 flex-grow">
+                    Start a new patient case by entering clinical details and patient history.
+                </p>
+                <a href="/static/case-create.html"
+                    class="block text-center w-full bg-medical-500 hover:bg-medical-600 text-white font-medium py-2.5 px-4 rounded-lg transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-medical-500">
+                    Create Case
+                </a>
+            </div>
+
+            <!-- Card 2: Run New Prediction (Featured) -->
+            <div
+                class="bg-white rounded-xl p-8 border border-blue-100 shadow-md hover:shadow-lg transition-shadow duration-200 relative overflow-hidden flex flex-col h-full ring-1 ring-blue-50/50">
+                <!-- Subtle decorative background gradient -->
+                <div class="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 bg-blue-50 rounded-full opacity-50 blur-2xl">
+                </div>
+
+                <div
+                    class="bg-medical-500 w-12 h-12 rounded-lg flex items-center justify-center mb-6 shadow-inner relative z-10">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                    </svg>
+                </div>
+                <h2 class="text-xl font-bold text-gray-900 mb-2 relative z-10">Run New Prediction</h2>
+                <p class="text-gray-500 text-sm mb-8 flex-grow relative z-10">
+                    Upload medical imaging (MRI, CT, X-Ray) to predict treatment outcomes using AI.
+                </p>
+                <a href="/static/image-upload.html"
+                    class="block text-center w-full bg-medical-500 hover:bg-medical-600 text-white font-semibold py-3 px-4 rounded-lg shadow-sm hover:shadow transition-all duration-150 transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-medical-500 relative z-10">
+                    Upload Image
+                </a>
+            </div>
+
+            <!-- Card 3: Prediction History -->
+            <div
+                class="bg-white rounded-xl p-8 border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col h-full">
+                <div class="bg-gray-50 w-12 h-12 rounded-lg flex items-center justify-center mb-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h2 class="text-xl font-bold text-gray-900 mb-2">Prediction History</h2>
+                <p class="text-gray-500 text-sm mb-8 flex-grow">
+                    Review past predictions, track patient outcomes, and export reports.
+                </p>
+                <a href="/static/history.html"
+                    class="block text-center w-full bg-transparent hover:bg-gray-50 text-medical-500 border border-medical-500/30 font-medium py-2.5 px-4 rounded-lg transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-medical-500">
+                    View History
+                </a>
+            </div>
+        </div>
+
+        <!-- SYSTEM METRICS BAR -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+            <!-- Metric 1 -->
+            <div class="bg-white border border-gray-200 rounded-lg p-4 flex items-center shadow-sm">
+                <div class="p-2 bg-blue-50 rounded-md mr-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-medical-600" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Total Analyzed</p>
+                    <p class="text-lg font-bold text-gray-900">42 Cases</p>
+                </div>
+            </div>
+
+            <!-- Metric 2 -->
+            <div class="bg-white border border-gray-200 rounded-lg p-4 flex items-center shadow-sm">
+                <div class="p-2 bg-gray-50 rounded-md mr-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Last Activity</p>
+                    <p class="text-sm font-semibold text-gray-900">2 hours ago</p>
+                </div>
+            </div>
+
+            <!-- Metric 3 -->
+            <div class="bg-white border border-gray-200 rounded-lg p-4 flex items-center shadow-sm">
+                <div class="p-2 bg-green-50 rounded-md mr-4">
+                    <div class="relative flex h-3 w-3">
+                        <span
+                            class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">System Status</p>
+                    <p class="text-sm font-semibold text-gray-900">AI Model Active</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-gray-100 py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-center text-center">
+            <p class="text-xs text-gray-400 font-medium">
+                &copy; 2026 VisionCure AI. This system is intended for clinical decision support only.
+                <br class="sm:hidden">
+                Human verification required for all diagnoses.
+            </p>
+        </div>
+    </footer>
+
+</body>
+
+</html>

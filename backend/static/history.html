@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction History - Imaging Outcome Predictor</title>
+
+    <!-- Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        medical: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#3b82f6', // clinical blue
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        },
+                        success: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            600: '#059669',
+                            700: '#047857',
+                        },
+                        warning: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            600: '#d97706',
+                            800: '#92400e',
+                        },
+                        danger: {
+                            50: '#fef2f2',
+                            100: '#fee2e2',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Table styles */
+        .table-row-hover:hover {
+            background-color: #F0F9FF;
+        }
+
+        /* Status Badges */
+        .badge-good {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-moderate {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-poor {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+
+<body class="text-gray-900 min-h-screen flex flex-col">
+
+    <!-- TOP NAVIGATION (Consistent) -->
+    <nav class="fixed top-0 left-0 right-0 bg-white border-b border-gray-100 h-16 z-50">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-full">
+            <div class="flex justify-between items-center h-full">
+                <div class="flex items-center gap-3">
+                    <a href="/static/dashboard.html"
+                        class="bg-medical-500 text-white p-1.5 rounded-lg hover:bg-medical-600 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20M2 12h20" />
+                        </svg>
+                    </a>
+                    <a href="/static/dashboard.html"
+                        class="font-bold text-lg text-gray-900 tracking-tight hover:text-medical-600 transition-colors">Imaging
+                        Outcome Predictor</a>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div
+                        class="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden border border-gray-100">
+                        <svg class="h-5 w-5 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M24 20.993V24H0v-2.996A14.977 14.977 0 0112.004 15c4.904 0 9.26 2.354 11.996 5.993zM16.002 8.999a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                    </div>
+                    <span class="text-sm font-medium text-gray-700 hidden sm:block">Dr. John Doe</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SPACER -->
+    <div class="h-16"></div>
+
+    <main class="flex-grow max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+        <!-- BREADCRUMB -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <nav class="flex text-sm font-medium text-gray-500" aria-label="Breadcrumb">
+                <ol class="flex items-center space-x-2">
+                    <li><a href="/static/dashboard.html"
+                            class="hover:text-medical-500 hover:underline transition-colors">Dashboard</a></li>
+                    <li><span class="text-gray-300">/</span></li>
+                    <li><span class="text-gray-900 font-semibold" aria-current="page">Prediction History</span></li>
+                </ol>
+            </nav>
+            <div class="text-xs sm:text-sm text-gray-500 font-medium">
+                Showing <span class="text-gray-900 font-semibold">24</span> predictions
+            </div>
+        </div>
+
+        <!-- PAGE HEADER -->
+        <header class="mb-10">
+            <h1 class="text-3xl font-bold text-gray-900 tracking-tight mb-2">Prediction History</h1>
+            <p class="text-gray-500 text-base max-w-3xl">
+                Review and access all AI-generated treatment outcome predictions and case analyses.
+            </p>
+        </header>
+
+        <!-- STATISTICS SUMMARY (Optional) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Total Predictions</p>
+                <div class="flex items-baseline gap-2">
+                    <span class="text-2xl font-bold text-gray-900">156</span>
+                    <span class="text-xs text-gray-400">Cases</span>
+                </div>
+            </div>
+            <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">This Month</p>
+                <div class="flex items-baseline gap-2">
+                    <span class="text-2xl font-bold text-medical-600">24</span>
+                    <span class="text-xs text-green-600 font-medium flex items-center">
+                        <svg class="h-3 w-3 mr-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                        </svg>
+                        +12%
+                    </span>
+                </div>
+            </div>
+            <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Avg Confidence</p>
+                <div class="flex items-baseline gap-2">
+                    <span class="text-2xl font-bold text-success-600">78%</span>
+                    <span class="text-xs text-gray-400">Score</span>
+                </div>
+            </div>
+            <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Last Analysis</p>
+                <div class="flex items-baseline gap-2">
+                    <span class="text-xl font-bold text-gray-900">2h ago</span>
+                    <span class="text-xs text-gray-400">CSE-2024-0042</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- FILTER & SEARCH CONTROLS -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 mb-6">
+            <div class="flex flex-col lg:flex-row gap-4">
+                <!-- Search -->
+                <div class="relative flex-grow min-w-[300px]">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                    <input type="text" placeholder="Search by Case ID, Patient ID, or date..."
+                        class="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-medical-500 focus:border-medical-500 sm:text-sm transition-shadow">
+                </div>
+
+                <!-- Filters Group -->
+                <div class="flex flex-wrap gap-4">
+                    <!-- Outcome Filter -->
+                    <div class="w-full sm:w-auto min-w-[160px]">
+                        <select
+                            class="block w-full pl-3 pr-10 py-2.5 text-base border border-gray-300 focus:outline-none focus:ring-medical-500 focus:border-medical-500 sm:text-sm rounded-lg text-gray-700">
+                            <option>All Outcomes</option>
+                            <option>Good Response</option>
+                            <option>Moderate Response</option>
+                            <option>Poor Response</option>
+                        </select>
+                    </div>
+
+                    <!-- Date Filter -->
+                    <div class="w-full sm:w-auto min-w-[150px]">
+                        <select
+                            class="block w-full pl-3 pr-10 py-2.5 text-base border border-gray-300 focus:outline-none focus:ring-medical-500 focus:border-medical-500 sm:text-sm rounded-lg text-gray-700">
+                            <option>Last 30 Days</option>
+                            <option>Last 7 Days</option>
+                            <option>Last 90 Days</option>
+                            <option>All Time</option>
+                        </select>
+                    </div>
+
+                    <!-- Clear Filters -->
+                    <button class="text-sm text-medical-600 hover:text-medical-800 font-medium px-2 py-2">
+                        Clear filters
+                    </button>
+                </div>
+            </div>
+
+            <!-- Active Pills -->
+            <div class="mt-4 flex flex-wrap gap-2">
+                <span
+                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
+                    Date: Last 30 Days
+                    <button type="button"
+                        class="flex-shrink-0 ml-1.5 h-4 w-4 rounded-full inline-flex items-center justify-center text-gray-400 hover:bg-gray-200 hover:text-gray-500 focus:outline-none focus:bg-gray-500 focus:text-white">
+                        <span class="sr-only">Remove filter</span>
+                        <svg class="h-2 w-2" stroke="currentColor" fill="none" viewBox="0 0 8 8">
+                            <path stroke-linecap="round" stroke-width="1.5" d="M1 1l6 6m0-6L1 7" />
+                        </svg>
+                    </button>
+                </span>
+            </div>
+        </div>
+
+        <!-- DATA TABLE -->
+        <div class="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col"
+                                class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:text-gray-700 group">
+                                Case ID
+                                <span class="inline-block align-middle ml-1 opacity-50 group-hover:opacity-100">↕</span>
+                            </th>
+                            <th scope="col"
+                                class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:text-gray-700 group">
+                                Patient ID
+                                <span class="inline-block align-middle ml-1 opacity-50 group-hover:opacity-100">↕</span>
+                            </th>
+                            <th scope="col"
+                                class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:text-gray-700 group">
+                                Analysis Date
+                                <span class="inline-block align-middle ml-1 text-gray-700">↓</span>
+                            </th>
+                            <th scope="col"
+                                class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Outcome
+                            </th>
+                            <th scope="col"
+                                class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:text-gray-700 group">
+                                Confidence
+                                <span class="inline-block align-middle ml-1 opacity-50 group-hover:opacity-100">↕</span>
+                            </th>
+                            <th scope="col"
+                                class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">
+                                Model
+                            </th>
+                            <th scope="col"
+                                class="px-6 py-4 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200 text-sm">
+
+                        <!-- Row 1 (Good) -->
+                        <tr class="table-row-hover transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <a href="/static/result.html"
+                                    class="text-medical-600 font-medium hover:underline font-mono">CSE-2024-0042</a>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-gray-700">
+                                PT-8392
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-gray-900 font-medium">Jan 17, 2026</div>
+                                <div class="text-xs text-gray-500">3:42 PM</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span
+                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold badge-good">
+                                    <svg class="mr-1.5 h-2 w-2 text-success-700" fill="currentColor" viewBox="0 0 8 8">
+                                        <circle cx="4" cy="4" r="3" />
+                                    </svg>
+                                    Good Response
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-gray-900 font-bold">82%</div>
+                                <div class="w-16 h-1 mt-1 bg-gray-100 rounded-full overflow-hidden">
+                                    <div class="bg-success-600 h-1 rounded-full" style="width: 82%"></div>
+                                </div>
+                                <div class="text-[10px] text-gray-400 mt-0.5">High</div>
+                            </td>
+                            <td
+                                class="px-6 py-4 whitespace-nowrap hidden lg:table-cell text-gray-500 font-mono text-xs">
+                                v2.1.3
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <a href="/static/result.html"
+                                    class="text-medical-600 hover:text-medical-900 px-3 py-1.5 border border-medical-200 hover:border-medical-500 hover:bg-medical-50 rounded text-xs transition-all">View
+                                    Details</a>
+                            </td>
+                        </tr>
+
+                        <!-- Row 2 (Moderate) -->
+                        <tr class="bg-gray-50/50 table-row-hover transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <a href="#"
+                                    class="text-medical-600 font-medium hover:underline font-mono">CSE-2024-0041</a>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-gray-700">
+                                PT-9102
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-gray-900 font-medium">Jan 16, 2026</div>
+                                <div class="text-xs text-gray-500">11:15 AM</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span
+                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold badge-moderate">
+                                    <svg class="mr-1.5 h-2 w-2 text-warning-800" fill="currentColor" viewBox="0 0 8 8">
+                                        <circle cx="4" cy="4" r="3" />
+                                    </svg>
+                                    Moderate Response
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-gray-900 font-bold">64%</div>
+                                <div class="w-16 h-1 mt-1 bg-gray-100 rounded-full overflow-hidden">
+                                    <div class="bg-warning-600 h-1 rounded-full" style="width: 64%"></div>
+                                </div>
+                                <div class="text-[10px] text-gray-400 mt-0.5">Moderate</div>
+                            </td>
+                            <td
+                                class="px-6 py-4 whitespace-nowrap hidden lg:table-cell text-gray-500 font-mono text-xs">
+                                v2.1.3
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <a href="/static/result.html"
+                                    class="text-medical-600 hover:text-medical-900 px-3 py-1.5 border border-medical-200 hover:border-medical-500 hover:bg-medical-50 rounded text-xs transition-all">View
+                                    Details</a>
+                            </td>
+                        </tr>
+
+                        <!-- Row 3 (Poor) -->
+                        <tr class="table-row-hover transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <a href="#"
+                                    class="text-medical-600 font-medium hover:underline font-mono">CSE-2024-0039</a>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-gray-700">
+                                Anonymous
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-gray-900 font-medium">Jan 14, 2026</div>
+                                <div class="text-xs text-gray-500">09:30 AM</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span
+                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold badge-poor">
+                                    <svg class="mr-1.5 h-2 w-2 text-danger-700" fill="currentColor" viewBox="0 0 8 8">
+                                        <circle cx="4" cy="4" r="3" />
+                                    </svg>
+                                    Poor Response
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-gray-900 font-bold">89%</div>
+                                <div class="w-16 h-1 mt-1 bg-gray-100 rounded-full overflow-hidden">
+                                    <div class="bg-danger-600 h-1 rounded-full" style="width: 89%"></div>
+                                </div>
+                                <div class="text-[10px] text-gray-400 mt-0.5">High</div>
+                            </td>
+                            <td
+                                class="px-6 py-4 whitespace-nowrap hidden lg:table-cell text-gray-500 font-mono text-xs">
+                                v2.1.2
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <a href="/static/result.html"
+                                    class="text-medical-600 hover:text-medical-900 px-3 py-1.5 border border-medical-200 hover:border-medical-500 hover:bg-medical-50 rounded text-xs transition-all">View
+                                    Details</a>
+                            </td>
+                        </tr>
+
+                        <!-- Row 4 (Good) -->
+                        <tr class="bg-gray-50/50 table-row-hover transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <a href="#"
+                                    class="text-medical-600 font-medium hover:underline font-mono">CSE-2024-0038</a>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-gray-700">
+                                PT-7721
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-gray-900 font-medium">Jan 12, 2026</div>
+                                <div class="text-xs text-gray-500">4:45 PM</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span
+                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold badge-good">
+                                    <svg class="mr-1.5 h-2 w-2 text-success-700" fill="currentColor" viewBox="0 0 8 8">
+                                        <circle cx="4" cy="4" r="3" />
+                                    </svg>
+                                    Good Response
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-gray-900 font-bold">76%</div>
+                                <div class="w-16 h-1 mt-1 bg-gray-100 rounded-full overflow-hidden">
+                                    <div class="bg-success-600 h-1 rounded-full" style="width: 76%"></div>
+                                </div>
+                                <div class="text-[10px] text-gray-400 mt-0.5">High</div>
+                            </td>
+                            <td
+                                class="px-6 py-4 whitespace-nowrap hidden lg:table-cell text-gray-500 font-mono text-xs">
+                                v2.1.2
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <a href="/static/result.html"
+                                    class="text-medical-600 hover:text-medical-900 px-3 py-1.5 border border-medical-200 hover:border-medical-500 hover:bg-medical-50 rounded text-xs transition-all">View
+                                    Details</a>
+                            </td>
+                        </tr>
+
+                        <!-- Add more simulated rows as needed, but keeping it brief for demo -->
+
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- TABLE PAGINATION -->
+            <div class="bg-white px-4 py-3 border-t border-gray-200 flex items-center justify-between sm:px-6">
+                <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-sm text-gray-700">
+                            Showing <span class="font-medium">1</span> to <span class="font-medium">4</span> of <span
+                                class="font-medium">24</span> results
+                        </p>
+                    </div>
+                    <div>
+                        <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                            <a href="#"
+                                class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <span class="sr-only">Previous</span>
+                                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                                    fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd"
+                                        d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                                        clip-rule="evenodd" />
+                                </svg>
+                            </a>
+                            <a href="#" aria-current="page"
+                                class="z-10 bg-medical-50 border-medical-500 text-medical-600 relative inline-flex items-center px-4 py-2 border text-sm font-medium">1</a>
+                            <a href="#"
+                                class="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium">2</a>
+                            <a href="#"
+                                class="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium">3</a>
+                            <a href="#"
+                                class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <span class="sr-only">Next</span>
+                                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                                    fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd"
+                                        d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                                        clip-rule="evenodd" />
+                                </svg>
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM ACTION BUTTONS -->
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mt-8">
+            <a href="/static/dashboard.html"
+                class="w-full sm:w-auto inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-gray-700 bg-transparent hover:bg-gray-100 transition-colors">
+                <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Back to Dashboard
+            </a>
+            <button
+                class="w-full sm:w-auto inline-flex justify-center items-center px-4 py-2 border border-medical-500 text-sm font-medium rounded-md text-medical-700 bg-white hover:bg-medical-50 transition-colors shadow-sm">
+                <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                Export History (CSV)
+            </button>
+        </div>
+
+        <!-- AUDIT FOOTER -->
+        <footer class="mt-12 bg-gray-50 border-t border-gray-200 rounded-lg p-6">
+            <div class="flex items-start gap-3">
+                <svg class="h-5 w-5 text-gray-400 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div>
+                    <p class="text-xs text-gray-600 leading-relaxed max-w-4xl">
+                        Historical predictions are securely stored for clinical review, audit trails, and quality
+                        assurance. All records are immutable and timestamped. Data retention follows institutional
+                        policies and HIPAA guidelines.
+                    </p>
+                    <div class="mt-4 pt-4 border-t border-gray-200 text-xs text-gray-400 font-mono">
+                        System Version: 2.1.3 | Last Updated: Jan 17, 2026
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+</body>
+
+</html>
